@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FinePrint — Contract &amp; Scam Risk Audit</title>
+  <script>
+    // Apply saved or system theme immediately before paint to avoid flash
+    (function() {
+      try {
+        const savedTheme = localStorage.getItem('fineprint_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            saas: '0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02)',
+            saasLg: '0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 8px 12px -6px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    html.dark body {
+      background-color: #090D16;
+      color: #F8FAFC;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .saas-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    html.dark .saas-card {
+      background-color: #111827;
+      border-color: #1E293B;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+    .progress-fill {
+      transition: width 0.55s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+    }
+    .tab-panel {
+      animation: fadeSlide 0.18s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #audit-modal, #audit-modal * {
+        visibility: visible;
+      }
+      #audit-modal {
+        position: absolute;
+        inset: 0;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-4 sm:right-5 left-4 sm:left-auto z-50 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none no-print flex justify-center sm:justify-end">
+    <div class="bg-slate-900 dark:bg-slate-800 text-white px-3.5 py-2.5 rounded-lg shadow-lg border border-slate-800 dark:border-slate-700 flex items-center gap-2 text-xs font-medium max-w-full">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toast-message" class="truncate">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Top SaaS Navigation Bar -->
+  <header class="sticky top-0 z-30 min-h-[56px] bg-white/95 dark:bg-[#090D16]/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 no-print transition-colors">
+    <div class="max-w-7xl mx-auto h-14 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+      <!-- Brand Logo & Workspace Breadcrumb -->
+      <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <span class="font-semibold text-[15px] tracking-tight text-slate-900 dark:text-slate-50">FinePrint</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-2 text-xs text-slate-400 dark:text-slate-600">
+          <span>/</span>
+          <span class="text-slate-500 dark:text-slate-400 font-medium">Consumer Shield</span>
+          <span>/</span>
+          <span class="text-slate-900 dark:text-slate-200 font-medium bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-md">Risk Audit</span>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <!-- Segmented Currency Selector Pill (Desktop) -->
+        <div class="hidden xl:flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-800 text-xs font-mono" role="group" aria-label="Currency selector">
+          <button type="button" data-curr="NGN" class="curr-pill px-2 py-1 rounded-md font-medium transition cursor-pointer bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs">NGN ₦</button>
+          <button type="button" data-curr="USD" class="curr-pill px-2 py-1 rounded-md font-medium transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">USD $</button>
+          <button type="button" data-curr="GBP" class="curr-pill px-2 py-1 rounded-md font-medium transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">GBP £</button>
+          <button type="button" data-curr="INR" class="curr-pill px-2 py-1 rounded-md font-medium transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">INR ₹</button>
+          <button type="button" data-curr="BDT" class="curr-pill px-2 py-1 rounded-md font-medium transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">BDT ৳</button>
+        </div>
+
+        <!-- Compact Currency Dropdown (Mobile & Tablet) -->
+        <div class="xl:hidden flex items-center bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 h-10 sm:h-8 text-xs shrink-0">
+          <select id="currency-select-mobile" aria-label="Select currency" class="bg-transparent font-mono font-medium text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
+            <option value="NGN" class="dark:bg-slate-900">NGN ₦</option>
+            <option value="USD" class="dark:bg-slate-900">USD $</option>
+            <option value="GBP" class="dark:bg-slate-900">GBP £</option>
+            <option value="INR" class="dark:bg-slate-900">INR ₹</option>
+            <option value="BDT" class="dark:bg-slate-900">BDT ৳</option>
+          </select>
+        </div>
+
+        <!-- Sample Cases Quick Dropdown (Manual-Only Selection) -->
+        <div class="relative shrink-0">
+          <button
+            id="sample-dropdown-btn"
+            type="button"
+            aria-label="Load sample cases"
+            class="px-2.5 h-10 sm:h-8 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <i data-lucide="folder-open" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+            <span class="hidden sm:inline">Sample Cases</span>
+            <span class="sm:hidden">Samples</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 shrink-0"></i>
+          </button>
+
+          <div id="sample-dropdown-menu" class="hidden absolute right-0 mt-1.5 w-72 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-saasLg py-1.5 z-40">
+            <div class="px-3 py-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500 flex items-center justify-between">
+              <span>Load sample into editor</span>
+              <span class="font-mono text-[10px]">Manual run</span>
+            </div>
+            <button type="button" onclick="selectSampleCase('loan')" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/80 flex items-center justify-between gap-2 text-xs cursor-pointer">
+              <div class="min-w-0">
+                <div class="font-medium text-slate-900 dark:text-slate-100 truncate">01 Predatory Quick-Loan Trap</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">27% upfront skim &amp; 4.5% daily default</div>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 font-mono text-[10px] font-medium shrink-0">Loan</span>
+            </button>
+            <button type="button" onclick="selectSampleCase('job')" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/80 flex items-center justify-between gap-2 text-xs cursor-pointer">
+              <div class="min-w-0">
+                <div class="font-medium text-slate-900 dark:text-slate-100 truncate">02 Fake Remote Job Scam</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Telegram wallet activation deposit</div>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 font-mono text-[10px] font-medium shrink-0">Scam</span>
+            </button>
+            <button type="button" onclick="selectSampleCase('tenancy')" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/80 flex items-center justify-between gap-2 text-xs cursor-pointer">
+              <div class="min-w-0">
+                <div class="font-medium text-slate-900 dark:text-slate-100 truncate">03 Unfair Tenancy Agreement</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">48h lockout &amp; structural repair shift</div>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-400 font-mono text-[10px] font-medium shrink-0">Lease</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dark Mode Toggle Button -->
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          aria-label="Toggle dark mode"
+          title="Toggle color theme"
+          class="w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition cursor-pointer shrink-0"
+        >
+          <i data-lucide="sun" class="hidden dark:block w-4 h-4 text-amber-400"></i>
+          <i data-lucide="moon" class="block dark:hidden w-4 h-4 text-slate-700"></i>
+        </button>
+
+        <!-- Primary Action Button: Export Audit -->
+        <button
+          id="export-audit-btn"
+          type="button"
+          class="px-2.5 sm:px-3 h-10 sm:h-8 rounded-lg bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 disabled:opacity-40 disabled:pointer-events-none text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
+          disabled
+        >
+          <i data-lucide="file-output" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="hidden sm:inline">Export Audit</span>
+          <span class="sm:hidden">Export</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 12-Column SaaS Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 no-print">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+
+      <!-- Left Column: Document & Message Input Workspace (5 Columns on Desktop) -->
+      <section class="lg:col-span-5 space-y-4">
+        <div class="saas-card rounded-xl overflow-hidden">
+          <!-- Workspace Header -->
+          <div class="px-3.5 sm:px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="file-text" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+              <h1 class="text-xs font-semibold text-slate-900 dark:text-slate-100">Document &amp; Message Input</h1>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button id="paste-btn" type="button" class="px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition cursor-pointer min-h-[40px] sm:min-h-0 flex items-center gap-1">
+                <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                <span>Paste</span>
+              </button>
+              <button id="clear-btn" type="button" class="px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition cursor-pointer min-h-[40px] sm:min-h-0 flex items-center gap-1">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Sample Pills (Loads text into editor ONLY — never auto-runs) -->
+          <div class="px-3.5 sm:px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] transition-colors">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Load sample text into editor</span>
+              <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500">Click Run Audit to scan</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                data-preset="loan"
+                onclick="selectSampleCase('loan')"
+                class="preset-pill px-2.5 py-2 rounded-lg text-left border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition cursor-pointer min-h-[48px]"
+              >
+                <div class="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">01 Loan Trap</div>
+                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate">27% Fee Skim</div>
+              </button>
+
+              <button
+                type="button"
+                data-preset="job"
+                onclick="selectSampleCase('job')"
+                class="preset-pill px-2.5 py-2 rounded-lg text-left border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition cursor-pointer min-h-[48px]"
+              >
+                <div class="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">02 Job Scam</div>
+                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate">Deposit Trap</div>
+              </button>
+
+              <button
+                type="button"
+                data-preset="tenancy"
+                onclick="selectSampleCase('tenancy')"
+                class="preset-pill px-2.5 py-2 rounded-lg text-left border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition cursor-pointer min-h-[48px]"
+              >
+                <div class="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">03 Tenancy</div>
+                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate">48h Lockout</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Document Input Textarea (16px text-base on mobile prevents iOS Safari auto-zoom) -->
+          <div class="p-3.5 sm:p-4 space-y-3.5">
+            <div class="relative">
+              <textarea
+                id="contract-input"
+                rows="10"
+                placeholder="Paste any loan agreement, WhatsApp/Telegram job offer, freelance contract, or tenancy lease clause here..."
+                class="w-full rounded-lg bg-slate-50/60 dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:bg-white dark:focus:bg-[#090D16] p-3.5 text-base sm:text-[13px] text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 leading-relaxed focus:outline-none transition resize-y font-sans sm:min-h-[260px]"
+              ></textarea>
+            </div>
+
+            <!-- Character & Word Count Metadata -->
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 gap-2">
+              <div class="flex items-center gap-2.5 tabular-nums">
+                <span id="char-count">0 chars</span>
+                <span class="text-slate-300 dark:text-slate-700">•</span>
+                <span id="word-count">0 words</span>
+              </div>
+              <span id="editor-status-label" class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 truncate">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-600 shrink-0"></span>
+                <span>Idle — awaiting Run Audit</span>
+              </span>
+            </div>
+
+            <!-- Prominent Primary CTA Button: Run Audit -->
+            <button
+              id="scan-btn"
+              type="button"
+              class="w-full min-h-[44px] py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-xs flex items-center justify-center sm:justify-between transition cursor-pointer"
+            >
+              <span class="hidden sm:inline-block w-12"></span>
+              <span class="flex items-center gap-2">
+                <i id="scan-icon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+                <svg id="scan-spinner" class="hidden w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span id="scan-btn-text">Run Audit</span>
+              </span>
+              <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-indigo-500/80 border border-indigo-400/50 font-mono text-[11px] text-indigo-100">⌘↵</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Privacy & Local Execution Notice -->
+        <div class="saas-card rounded-xl px-4 py-3 flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-400">
+          <i data-lucide="lock" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+          <span>Manual execution mode: nothing is scanned until you click <strong class="font-semibold text-slate-800 dark:text-slate-200">Run Audit</strong>.</span>
+        </div>
+      </section>
+
+      <!-- Right Column: Interactive Results Workspace (7 Columns on Desktop) -->
+      <section id="results-anchor" class="lg:col-span-7 space-y-4 sm:space-y-5 scroll-mt-16">
+
+        <!-- Clean Ready / Idle Empty State -->
+        <div id="empty-state" class="saas-card rounded-xl p-6 sm:p-12 text-center space-y-4">
+          <div class="w-11 h-11 mx-auto rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <i data-lucide="scan-search" class="w-5 h-5"></i>
+          </div>
+          <div class="max-w-md mx-auto space-y-1.5">
+            <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Ready to audit</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              Ready to audit — paste a contract, loan offer, or suspicious message, or choose a Sample Case, then click <strong class="font-semibold text-slate-800 dark:text-slate-200">Run Audit</strong>.
+            </p>
+          </div>
+          <div class="pt-1 flex flex-wrap justify-center gap-2">
+            <button type="button" onclick="selectSampleCase('loan')" class="px-3.5 py-2.5 sm:py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 transition cursor-pointer min-h-[44px] sm:min-h-0">
+              Load Loan Sample
+            </button>
+            <button type="button" onclick="selectSampleCase('job')" class="px-3.5 py-2.5 sm:py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 transition cursor-pointer min-h-[44px] sm:min-h-0">
+              Load Job Scam Sample
+            </button>
+            <button type="button" onclick="selectSampleCase('tenancy')" class="px-3.5 py-2.5 sm:py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 transition cursor-pointer min-h-[44px] sm:min-h-0">
+              Load Tenancy Sample
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="hidden saas-card rounded-xl p-10 text-center space-y-3">
+          <div class="w-7 h-7 mx-auto border-2 border-slate-200 dark:border-slate-700 border-t-indigo-600 dark:border-t-indigo-400 rounded-full animate-spin"></div>
+          <div class="space-y-1">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Running Risk &amp; Exposure Audit</h3>
+            <p id="loading-subtext" class="text-xs font-mono text-slate-500 dark:text-slate-400">Extracting principal, fees &amp; penalty multipliers...</p>
+          </div>
+        </div>
+
+        <!-- Active Results Workspace -->
+        <div id="results-dashboard" class="hidden space-y-4 sm:space-y-5">
+
+          <!-- Top 3-Card KPI Metric Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">
+            <!-- KPI 1: Risk Score -->
+            <div class="saas-card rounded-xl p-4 flex flex-col justify-between space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Risk Score</span>
+                <span id="risk-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/70">
+                  Critical Risk
+                </span>
+              </div>
+              <div class="flex items-baseline gap-1.5">
+                <span id="risk-score-number" class="text-2xl font-mono font-semibold text-slate-900 dark:text-slate-50 tabular-nums">0</span>
+                <span class="text-xs font-mono text-slate-400 dark:text-slate-500">/ 100</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div id="risk-meter-bar" class="h-full bg-rose-600 progress-fill rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- KPI 2: True Financial Exposure -->
+            <div class="saas-card rounded-xl p-4 flex flex-col justify-between space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">True Exposure</span>
+                <span id="hidden-delta-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-400">
+                  +₦0 hidden
+                </span>
+              </div>
+              <div class="space-y-0.5">
+                <div id="actual-cost-display" class="text-2xl font-mono font-semibold text-slate-900 dark:text-slate-50 tabular-nums">₦0</div>
+                <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                  vs. <span id="stated-amount-display" class="text-slate-700 dark:text-slate-300 font-medium">₦0</span> advertised
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI 3: Clauses Flagged -->
+            <div class="saas-card rounded-xl p-4 flex flex-col justify-between space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Clauses Flagged</span>
+                <span id="doc-category-tag" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/70 truncate max-w-[115px]">
+                  Consumer Loan
+                </span>
+              </div>
+              <div class="space-y-0.5">
+                <div class="flex items-baseline gap-2">
+                  <span id="flagged-count-display" class="text-2xl font-mono font-semibold text-slate-900 dark:text-slate-50 tabular-nums">0</span>
+                  <span id="severity-breakdown-text" class="text-[11px] font-mono text-rose-600 dark:text-rose-400 font-medium">0 critical</span>
+                </div>
+                <div id="effective-apr-mini" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">Effective APR: 0%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Executive Verdict Banner -->
+          <div class="saas-card rounded-xl p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="audit-ref-id" class="text-[11px] font-mono font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/70 px-1.5 py-0.5 rounded">#FP-409</span>
+                <h2 id="risk-verdict-title" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Predatory Short-Term Facility</h2>
+              </div>
+              <p id="risk-verdict-headline" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Upfront deductions strip principal immediately while compressing repayment terms.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Workspace Container with Sub-Navigation Tabs -->
+          <div class="saas-card rounded-xl overflow-hidden">
+            <!-- Sub-Navigation Tabs Bar -->
+            <div class="px-3.5 sm:px-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+              <nav class="flex items-center gap-1 sm:gap-2" aria-label="Audit views">
+                <button
+                  type="button"
+                  data-tab="clauses"
+                  onclick="switchResultTab('clauses')"
+                  class="result-tab relative min-h-[44px] py-3 px-2.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600 dark:border-indigo-400 whitespace-nowrap transition cursor-pointer flex items-center gap-1.5"
+                >
+                  <span>Clause Breakdown</span>
+                  <span id="tab-clauses-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">0</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-tab="ledger"
+                  onclick="switchResultTab('ledger')"
+                  class="result-tab relative min-h-[44px] py-3 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border-b-2 border-transparent whitespace-nowrap transition cursor-pointer"
+                >
+                  Cost Ledger
+                </button>
+
+                <button
+                  type="button"
+                  data-tab="action"
+                  onclick="switchResultTab('action')"
+                  class="result-tab relative min-h-[44px] py-3 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border-b-2 border-transparent whitespace-nowrap transition cursor-pointer"
+                >
+                  Counter-Response &amp; Checklist
+                </button>
+              </nav>
+
+              <span id="checklist-progress-pill" class="hidden md:inline-block text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">
+                0/3 verified
+              </span>
+            </div>
+
+            <!-- TAB 1: Clause Breakdown -->
+            <div id="panel-clauses" class="tab-panel p-3.5 sm:p-5 space-y-3.5 bg-white dark:bg-[#111827]">
+              <!-- Severity Filter Pills -->
+              <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <div class="flex items-center gap-1.5" role="group" aria-label="Filter clauses by severity">
+                  <button type="button" data-filter="All" onclick="setClauseFilter('All')" class="clause-filter-btn px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium bg-slate-900 dark:bg-indigo-600 text-white transition cursor-pointer min-h-[40px] sm:min-h-0">
+                    All (<span id="filter-count-all">0</span>)
+                  </button>
+                  <button type="button" data-filter="Critical" onclick="setClauseFilter('Critical')" class="clause-filter-btn px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition cursor-pointer min-h-[40px] sm:min-h-0">
+                    Critical (<span id="filter-count-critical">0</span>)
+                  </button>
+                  <button type="button" data-filter="Warning" onclick="setClauseFilter('Warning')" class="clause-filter-btn px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition cursor-pointer min-h-[40px] sm:min-h-0">
+                    Warning (<span id="filter-count-warning">0</span>)
+                  </button>
+                </div>
+              </div>
+
+              <div id="clauses-list" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- TAB 2: Cost Ledger -->
+            <div id="panel-ledger" class="tab-panel hidden p-3.5 sm:p-5 space-y-4 bg-white dark:bg-[#111827]">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Itemized Financial Exposure Ledger</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Comparison of headline advertised amounts vs. true effective liability</p>
+                </div>
+                <span id="effective-apr-badge" class="px-2.5 py-1 rounded-md bg-rose-50 dark:bg-rose-950/70 border border-rose-200 dark:border-rose-800/70 font-mono text-xs font-semibold text-rose-700 dark:text-rose-400">
+                  Effective APR: 1,142%
+                </span>
+              </div>
+
+              <!-- Horizontally Scrollable Table Wrapper for Mobile -->
+              <div class="border border-slate-200 dark:border-slate-800 rounded-lg overflow-x-auto no-scrollbar">
+                <table class="w-full min-w-[440px] text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <th class="py-2.5 px-3.5">Line Item &amp; Terms</th>
+                      <th class="py-2.5 px-3.5 whitespace-nowrap">Fee Category</th>
+                      <th class="py-2.5 px-3.5 text-right whitespace-nowrap">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fee-ledger-rows" class="divide-y divide-slate-200 dark:divide-slate-800">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                  <tfoot class="bg-slate-50/90 dark:bg-slate-900/80 border-t border-slate-200 dark:border-slate-800 font-mono">
+                    <tr>
+                      <td colspan="2" class="py-2.5 px-3.5 font-sans font-semibold text-slate-900 dark:text-slate-100">Total True Obligation</td>
+                      <td id="ledger-total-actual" class="py-2.5 px-3.5 text-right font-semibold text-rose-600 dark:text-rose-400 tabular-nums whitespace-nowrap">₦0</td>
+                    </tr>
+                    <tr class="border-t border-slate-200/70 dark:border-slate-800">
+                      <td colspan="2" class="py-2 px-3.5 font-sans text-slate-600 dark:text-slate-400">Net Loss / Hidden Delta Avoided</td>
+                      <td id="ledger-net-saved" class="py-2 px-3.5 text-right font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">₦0</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <div class="rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 p-3.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <span class="font-semibold text-slate-900 dark:text-slate-100">Financial Analysis: </span>
+                <span id="cost-explanation"></span>
+              </div>
+            </div>
+
+            <!-- TAB 3: Counter-Response & Checklist -->
+            <div id="panel-action" class="tab-panel hidden p-3.5 sm:p-5 space-y-5 bg-white dark:bg-[#111827]">
+              <!-- Ready-to-Send Counter Response Box -->
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Ready-to-Send Counter-Response</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Professional written pushback to send via email, WhatsApp, or SMS</p>
+                  </div>
+                  <button
+                    id="copy-reply-btn"
+                    type="button"
+                    class="px-3 min-h-[44px] sm:min-h-0 sm:py-1.5 rounded-lg bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                  >
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Copy Message</span>
+                  </button>
+                </div>
+
+                <div class="rounded-lg bg-slate-50 dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 p-3.5">
+                  <p id="safe-reply-text" class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line font-sans"></p>
+                </div>
+              </div>
+
+              <!-- Interactive Verification Checklist -->
+              <div class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Pre-Signing Verification Checklist</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Tick off each protection step before signing or transferring funds</p>
+                  </div>
+                  <span id="checklist-badge" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-medium text-slate-700 dark:text-slate-300 shrink-0">0 / 3</span>
+                </div>
+
+                <div id="questions-checklist" class="space-y-2">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Export Audit Modal -->
+  <div id="audit-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs">
+    <div class="bg-white dark:bg-[#111827] max-w-xl w-full rounded-t-2xl sm:rounded-2xl border-t sm:border border-slate-200 dark:border-slate-800 shadow-saasLg overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Dialog Header -->
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-50 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
+          <span class="text-xs font-semibold text-slate-900 dark:text-slate-100">Consumer Risk Audit Report</span>
+        </div>
+        <button id="close-modal-btn" type="button" aria-label="Close modal" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-2 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800 transition cursor-pointer min-w-[40px] min-h-[40px] flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Shareable Audit Card Preview -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5 bg-white dark:bg-[#111827]">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#090D16] p-4 sm:p-5 space-y-4">
+          <!-- Card Header -->
+          <div class="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-slate-900 dark:text-slate-100">FinePrint Risk Audit</div>
+                <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400" id="modal-meta">REF #FP-409 • Dec 9, 2026</div>
+              </div>
+            </div>
+
+            <span id="modal-score-pill" class="px-2.5 py-1 rounded-full font-mono text-xs font-semibold bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/70 shrink-0">
+              95 / 100
+            </span>
+          </div>
+
+          <!-- Verdict -->
+          <div class="space-y-1">
+            <div id="modal-verdict-title" class="text-sm font-semibold text-slate-900 dark:text-slate-100">Predatory Short-Term Facility</div>
+            <p id="modal-verdict-sub" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"></p>
+          </div>
+
+          <!-- 3-Column Metrics -->
+          <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
+            <div class="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
+              <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Advertised</div>
+              <div id="modal-stated" class="text-xs sm:text-sm font-mono font-semibold text-slate-900 dark:text-slate-100 mt-0.5 tabular-nums truncate">₦0</div>
+            </div>
+            <div class="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
+              <div class="text-[10px] font-medium text-rose-600 dark:text-rose-400">True Exposure</div>
+              <div id="modal-actual" class="text-xs sm:text-sm font-mono font-semibold text-rose-600 dark:text-rose-400 mt-0.5 tabular-nums truncate">₦0</div>
+            </div>
+            <div class="rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-2.5">
+              <div class="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">Effective Rate</div>
+              <div id="modal-apr" class="text-xs sm:text-sm font-mono font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums truncate">0%</div>
+            </div>
+          </div>
+
+          <!-- Key Flagged Clauses -->
+          <div class="space-y-2">
+            <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Flagged Risk Clauses</div>
+            <div id="modal-red-flags" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dialog Footer Actions -->
+      <div class="px-4 sm:px-5 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] sm:pb-3.5 bg-slate-50 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 no-print">
+        <button id="modal-print-btn" type="button" class="px-3.5 min-h-[44px] sm:min-h-0 sm:py-2 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="printer" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"></i>
+          <span>Print / Save PDF</span>
+        </button>
+        <button id="modal-copy-btn" type="button" class="px-4 min-h-[44px] sm:min-h-0 sm:py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copy Report Summary</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden textarea fallback for clipboard copy -->
+  <textarea id="clipboard-helper" class="fixed -left-[9999px] top-0 opacity-0" aria-hidden="true"></textarea>
+
+  <script>
+    /**
+     * FinePrint — Manual-Execution Consumer Contract & Scam Audit Application
+     * Critical invariant: Page load, typing, pasting, clearing, currency switching,
+     * and sample case selection NEVER auto-run an audit. Only clicking "Run Audit"
+     * or pressing Cmd+Enter / Ctrl+Enter triggers analysis.
+     */
+
+    const CURRENCY_CONFIG = {
+      NGN: { symbol: '₦', rate: 1, label: 'NGN' },
+      USD: { symbol: '$', rate: 0.00065, label: 'USD' },
+      GBP: { symbol: '£', rate: 0.00051, label: 'GBP' },
+      INR: { symbol: '₹', rate: 0.055, label: 'INR' },
+      BDT: { symbol: '৳', rate: 0.078, label: 'BDT' }
+    };
+
+    const SAMPLE_CASES = {
+      loan: {
+        title: '01 Predatory Quick-Loan Trap',
+        text: `FASTCASH DIGITAL CREDIT — INSTANT LOAN DISCLOSURE
+Approved Principal Amount: 50,000 | Advertised Interest Rate: 5% flat (30-Day Facility)
+
+DISBURSEMENT & REPAYMENT SCHEDULE:
+1. Origination & Platform Processing Fee (18%): 9,000 deducted prior to disbursement.
+2. Mandatory Credit Default Insurance Levy: 4,500 deducted prior to disbursement.
+3. Net Disbursement Credited to Borrower: 36,500.
+4. Repayment Due Date: Full principal plus stated interest (52,500) is due within 14 calendar days (adjusted from 30 days under Liquidity Risk Policy §4.2).
+5. Default & Late Payment: Any unpaid balance after Day 14 incurs a 4.5% DAILY compounding default penalty plus a 7,500 flat recovery administration charge.
+6. Privacy & Contact Authorization: Borrower grants irrevocable access to device contacts, call logs, and photo gallery, and authorizes automated SMS/WhatsApp notices to third-party contacts and employers if repayment is 24 hours overdue.`
+      },
+      job: {
+        title: '02 Fake Remote Job Scam',
+        text: `OFFER OF REMOTE ENGAGEMENT — GLOBAL E-COMMERCE DATA OPTIMIZER
+Compensation: 18,000 to 35,000 daily commission payout | Schedule: 45 minutes/day remote
+
+ONBOARDING & WALLET ACTIVATION TERMS:
+1. Reporting Line: Candidate shall report directly to Senior Onboarding Coordinator (@Linda_HR_Official) via Telegram to receive daily merchant rating tasks.
+2. Merchant Wallet Activation Deposit: Prior to unlocking VIP commission batches (30 tasks per set), Contractor must transfer a refundable "Anti-Bot Security & Account Activation Stake" of 25,000 to the designated settlement agent bank account.
+3. Withdrawal Lock Condition: Initial stake and accrued commissions remain locked until all 30 tasks in a cycle—including system-assigned "Combo Merchant Orders" requiring supplemental top-up transfers—are fully settled.`
+      },
+      tenancy: {
+        title: '03 Unfair Tenancy Agreement',
+        text: `RESIDENTIAL TENANCY AGREEMENT — SPECIAL COVENANTS ADDENDUM
+1. Rent & Upfront Charges: Annual rent of 800,000 payable in advance, accompanied by a 150,000 Non-Refundable Caution & Wear-and-Tear Deposit and 120,000 Legal/Agency Documentation Fee.
+2. Mid-Term Rent Review: Landlord reserves the unilateral right to revise annual rent upward during an active lease term upon 14 days written notice due to macroeconomic inflation.
+3. Structural Maintenance Liability: Tenant assumes 100% financial responsibility for all structural repairs, roof leaks, main plumbing failures, and internal electrical rewiring.
+4. Summary Re-Entry & Forfeiture: If renewal rent is not settled 60 days prior to lease expiration, Landlord may re-enter the premises, replace locks, and forfeit Tenant chattels following a 48-hour quit notice without judicial order.`
+      }
+    };
+
+    // Application State
+    let selectedCurrency = 'NGN';
+    let currentAuditReport = null;
+    let loadedSampleKey = null;
+    let activeClauseFilter = 'All';
+    let checkedItemsState = {};
+
+    // DOM References
+    const contractInput = document.getElementById('contract-input');
+    const charCount = document.getElementById('char-count');
+    const wordCount = document.getElementById('word-count');
+    const editorStatusLabel = document.getElementById('editor-status-label');
+    const scanBtn = document.getElementById('scan-btn');
+    const scanBtnText = document.getElementById('scan-btn-text');
+    const scanIcon = document.getElementById('scan-icon');
+    const scanSpinner = document.getElementById('scan-spinner');
+    const clearBtn = document.getElementById('clear-btn');
+    const pasteBtn = document.getElementById('paste-btn');
+    const exportAuditBtn = document.getElementById('export-audit-btn');
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+
+    const emptyState = document.getElementById('empty-state');
+    const loadingState = document.getElementById('loading-state');
+    const loadingSubtext = document.getElementById('loading-subtext');
+    const resultsDashboard = document.getElementById('results-dashboard');
+    const resultsAnchor = document.getElementById('results-anchor');
+
+    const auditModal = document.getElementById('audit-modal');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const sampleDropdownBtn = document.getElementById('sample-dropdown-btn');
+    const sampleDropdownMenu = document.getElementById('sample-dropdown-menu');
+
+    // Initialize Lucide icons cleanly
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+
+    // Theme Toggle with localStorage Persistence
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('fineprint_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+      showToast(isDark ? 'Dark mode enabled' : 'Light mode enabled');
+    });
+
+    // Update Editor Counters & Idle Status (NEVER triggers audit)
+    function syncEditorStats() {
+      const val = contractInput.value;
+      const chars = val.length;
+      const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+      charCount.textContent = `${chars.toLocaleString()} chars`;
+      wordCount.textContent = `${words.toLocaleString()} words`;
+
+      if (chars === 0) {
+        editorStatusLabel.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-600 shrink-0"></span><span>Idle — awaiting text</span>`;
+      } else {
+        editorStatusLabel.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span><span>Ready — click Run Audit</span>`;
+      }
+    }
+
+    // Currency Selection Sync (Updates currency state & re-formats already-completed report if present, never runs a new audit)
+    function setCurrency(code) {
+      if (!CURRENCY_CONFIG[code]) return;
+      selectedCurrency = code;
+      document.getElementById('currency-select-mobile').value = code;
+
+      document.querySelectorAll('.curr-pill').forEach(btn => {
+        const isActive = btn.dataset.curr === code;
+        if (isActive) {
+          btn.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-slate-100', 'shadow-xs');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+        } else {
+          btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-slate-100', 'shadow-xs');
+          btn.classList.add('text-slate-600', 'dark:text-slate-400');
+        }
+      });
+
+      if (currentAuditReport && !resultsDashboard.classList.contains('hidden')) {
+        renderAuditDashboard(currentAuditReport, false);
+      }
+    }
+
+    document.querySelectorAll('.curr-pill').forEach(btn => {
+      btn.addEventListener('click', () => setCurrency(btn.dataset.curr));
+    });
+
+    document.getElementById('currency-select-mobile').addEventListener('change', (e) => {
+      setCurrency(e.target.value);
+    });
+
+    function formatMoney(amount, currencyCode = selectedCurrency) {
+      const cfg = CURRENCY_CONFIG[currencyCode] || CURRENCY_CONFIG.NGN;
+      const converted = currencyCode === 'NGN' ? Math.round(amount) : Math.max(1, Math.round(amount * cfg.rate));
+      return `${cfg.symbol}${converted.toLocaleString()}`;
+    }
+
+    // Sample Cases Dropdown Toggle
+    sampleDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sampleDropdownMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!sampleDropdownMenu.contains(e.target) && !sampleDropdownBtn.contains(e.target)) {
+        sampleDropdownMenu.classList.add('hidden');
+      }
+    });
+
+    function updatePresetPillStyles(selectedKey) {
+      document.querySelectorAll('.preset-pill').forEach(btn => {
+        const isMatch = btn.dataset.preset === selectedKey;
+        if (isMatch) {
+          btn.classList.remove('border-slate-200', 'dark:border-slate-800', 'bg-slate-50/70', 'dark:bg-slate-900/70');
+          btn.classList.add('border-indigo-500', 'dark:border-indigo-500', 'bg-indigo-50/70', 'dark:bg-indigo-950/40', 'ring-1', 'ring-indigo-500/30');
+        } else {
+          btn.classList.remove('border-indigo-500', 'dark:border-indigo-500', 'bg-indigo-50/70', 'dark:bg-indigo-950/40', 'ring-1', 'ring-indigo-500/30');
+          btn.classList.add('border-slate-200', 'dark:border-slate-800', 'bg-slate-50/70', 'dark:bg-slate-900/70');
+        }
+      });
+    }
+
+    // Manual-Only Sample Loader: ONLY updates textarea and highlights pill — NEVER runs audit
+    window.selectSampleCase = function(key) {
+      const sample = SAMPLE_CASES[key];
+      if (!sample) return;
+      loadedSampleKey = key;
+      updatePresetPillStyles(key);
+      contractInput.value = sample.text;
+      syncEditorStats();
+      sampleDropdownMenu.classList.add('hidden');
+      showToast(`Loaded "${sample.title}" — click Run Audit to analyze`);
+    };
+
+    // Sub-Navigation Tab Switcher
+    window.switchResultTab = function(tabName) {
+      document.querySelectorAll('.result-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        if (active) {
+          btn.classList.add('text-indigo-600', 'dark:text-indigo-400', 'border-indigo-600', 'dark:border-indigo-400', 'font-semibold');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-400', 'border-transparent', 'font-medium');
+        } else {
+          btn.classList.remove('text-indigo-600', 'dark:text-indigo-400', 'border-indigo-600', 'dark:border-indigo-400', 'font-semibold');
+          btn.classList.add('text-slate-600', 'dark:text-slate-400', 'border-transparent', 'font-medium');
+        }
+      });
+
+      ['clauses', 'ledger', 'action'].forEach(panel => {
+        const el = document.getElementById(`panel-${panel}`);
+        if (panel === tabName) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    };
+
+    // Clause Severity Filter Switcher
+    window.setClauseFilter = function(filterValue) {
+      activeClauseFilter = filterValue;
+      document.querySelectorAll('.clause-filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === filterValue;
+        if (isActive) {
+          btn.className = 'clause-filter-btn px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium bg-slate-900 dark:bg-indigo-600 text-white transition cursor-pointer min-h-[40px] sm:min-h-0';
+        } else {
+          btn.className = 'clause-filter-btn px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition cursor-pointer min-h-[40px] sm:min-h-0';
+        }
+      });
+      if (currentAuditReport) {
+        renderClausesList(currentAuditReport.clauses);
+      }
+    };
+
+    // Keyboard shortcut Cmd+Enter / Ctrl+Enter to Run Audit explicitly
+    contractInput.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runAudit();
+      }
+    });
+
+    // Typing updates counters ONLY — never runs audit
+    contractInput.addEventListener('input', () => {
+      loadedSampleKey = null;
+      updatePresetPillStyles(null);
+      syncEditorStats();
+    });
+
+    // Clear button resets editor & returns right panel to idle empty state
+    clearBtn.addEventListener('click', () => {
+      contractInput.value = '';
+      loadedSampleKey = null;
+      currentAuditReport = null;
+      updatePresetPillStyles(null);
+      syncEditorStats();
+      resultsDashboard.classList.add('hidden');
+      loadingState.classList.add('hidden');
+      exportAuditBtn.disabled = true;
+      emptyState.classList.remove('hidden');
+      showToast('Workspace cleared');
+    });
+
+    // Paste button inserts clipboard text into textarea ONLY — never runs audit
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            contractInput.value = text;
+            loadedSampleKey = null;
+            updatePresetPillStyles(null);
+            syncEditorStats();
+            showToast('Text pasted — click Run Audit to scan');
+            return;
+          }
+        }
+      } catch (e) {}
+      contractInput.focus();
+      showToast('Press Ctrl+V (or Cmd+V) to paste');
+    });
+
+    // Explicit Run Audit button click
+    scanBtn.addEventListener('click', runAudit);
+
+    async function runAudit() {
+      const text = contractInput.value.trim();
+      if (!text) {
+        showToast('Paste a contract or load a Sample Case first');
+        contractInput.focus();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      resultsDashboard.classList.add('hidden');
+      loadingState.classList.remove('hidden');
+      scanBtn.disabled = true;
+      scanIcon.classList.add('hidden');
+      scanSpinner.classList.remove('hidden');
+      scanBtnText.textContent = 'Running Audit...';
+
+      // Smoothly scroll to results container on mobile & tablet (< 1024px)
+      if (window.innerWidth < 1024 && resultsAnchor) {
+        resultsAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      const steps = [
+        'Extracting principal, fees & penalty multipliers...',
+        'Scanning for advance-fee traps & unilateral waivers...',
+        'Generating plain-English breakdown & counter-response...'
+      ];
+      let stepIdx = 0;
+      const ticker = setInterval(() => {
+        stepIdx = (stepIdx + 1) % steps.length;
+        loadingSubtext.textContent = steps[stepIdx];
+      }, 650);
+
+      try {
+        const apiKey = ""; // Optional runtime Gemini API key
+        if (apiKey && !loadedSampleKey) {
+          currentAuditReport = await analyzeWithGemini(text, apiKey);
+        } else {
+          await new Promise(res => setTimeout(res, 280));
+          currentAuditReport = analyzeWithSmartEngine(text, loadedSampleKey);
+        }
+      } catch (err) {
+        currentAuditReport = analyzeWithSmartEngine(text, loadedSampleKey);
+      } finally {
+        clearInterval(ticker);
+        loadingState.classList.add('hidden');
+        scanBtn.disabled = false;
+        scanIcon.classList.remove('hidden');
+        scanSpinner.classList.add('hidden');
+        scanBtnText.textContent = 'Run Audit';
+        editorStatusLabel.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span>Audit complete</span>`;
+        checkedItemsState = {};
+        activeClauseFilter = 'All';
+        setClauseFilter('All');
+        renderAuditDashboard(currentAuditReport, true);
+        switchResultTab('clauses');
+      }
+    }
+
+    /**
+     * Optional Gemini 2.5 Flash Structured JSON Analysis
+     */
+    async function analyzeWithGemini(userText, apiKey) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const systemInstruction = `You are a consumer protection counsel and fintech risk auditor.
+Analyze the submitted contract, loan offer, job message, or lease text.
+Return strictly structured JSON with NGN-scaled numeric equivalents, itemized fee rows with feeCategory, effective APR string, clause-by-clause plain-English breakdowns with negotiation tips, a ready-to-send counter-response, and 3 pre-signing verification items.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `Audit this consumer document:\n\n${userText}` }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              reportId: { type: "STRING" },
+              categoryTag: { type: "STRING" },
+              riskScore: { type: "INTEGER" },
+              riskLevel: { type: "STRING" },
+              verdictTitle: { type: "STRING" },
+              verdictHeadline: { type: "STRING" },
+              statedAmountNGN: { type: "NUMBER" },
+              actualCostNGN: { type: "NUMBER" },
+              moneySavedNGN: { type: "NUMBER" },
+              effectiveAprLabel: { type: "STRING" },
+              feeItems: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    label: { type: "STRING" },
+                    category: { type: "STRING" },
+                    amountNGN: { type: "NUMBER" },
+                    note: { type: "STRING" }
+                  },
+                  required: ["label", "category", "amountNGN", "note"]
+                }
+              },
+              costExplanation: { type: "STRING" },
+              clauses: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    quote: { type: "STRING" },
+                    severity: { type: "STRING" },
+                    title: { type: "STRING" },
+                    plainEnglish: { type: "STRING" },
+                    negotiationTip: { type: "STRING" }
+                  },
+                  required: ["quote", "severity", "title", "plainEnglish", "negotiationTip"]
+                }
+              },
+              safeReply: { type: "STRING" },
+              questionsToAsk: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              }
+            },
+            required: [
+              "reportId", "categoryTag", "riskScore", "riskLevel", "verdictTitle", "verdictHeadline",
+              "statedAmountNGN", "actualCostNGN", "moneySavedNGN",
+              "effectiveAprLabel", "feeItems", "costExplanation", "clauses",
+              "safeReply", "questionsToAsk"
+            ]
+          }
+        }
+      };
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawJson) throw new Error('Empty response');
+      return JSON.parse(rawJson);
+    }
+
+    /**
+     * Built-in Multi-Pattern Heuristic & Preset Analysis Engine
+     */
+    function analyzeWithSmartEngine(text, presetKey) {
+      const lower = text.toLowerCase();
+      const refNum = `FP-${Math.floor(100 + Math.random() * 899)}`;
+
+      if (presetKey === 'loan' || (lower.includes('fastcash') && lower.includes('origination'))) {
+        return {
+          reportId: 'FP-409',
+          categoryTag: 'Digital Loan',
+          riskScore: 95,
+          riskLevel: 'Critical Risk',
+          verdictTitle: 'Predatory Short-Term Facility & Privacy Breach',
+          verdictHeadline: 'Upfront fees strip 27% of principal before payout while cutting tenure to 14 days and adding 4.5% daily compounding default penalties.',
+          statedAmountNGN: 50000,
+          actualCostNGN: 96500,
+          moneySavedNGN: 46500,
+          effectiveAprLabel: '1,142% Effective APR',
+          feeItems: [
+            { label: 'Advertised Principal & 5% Interest', category: 'Base Principal', amountNGN: 52500, note: 'Marketed as 30-day term, shortened to 14 days in §4' },
+            { label: 'Origination & Default Insurance (27%)', category: 'Upfront Skim', amountNGN: 13500, note: 'Deducted before disbursement (borrower receives ₦36,500)' },
+            { label: '7-Day Default & Recovery Surcharge', category: 'Penalty Exposure', amountNGN: 30500, note: '4.5% daily compounding penalty + ₦7,500 recovery fee' }
+          ],
+          costExplanation: 'Because ₦13,500 is deducted upfront, you pay ₦16,000 in net fees just to borrow ₦36,500 for 14 days—an annualized rate exceeding 1,142% even before late penalties apply.',
+          clauses: [
+            {
+              quote: 'Origination & Platform Processing Fee (18%): 9,000... Credit Default Insurance Levy: 4,500 deducted prior to disbursement.',
+              severity: 'Critical',
+              title: 'Upfront Fee Skimming (27% Principal Reduction)',
+              plainEnglish: 'You sign for a ₦50,000 loan obligation but only receive ₦36,500 in your account, multiplying your true interest rate more than eightfold.',
+              negotiationTip: 'Demand a Key Facts Statement showing total cost of credit inclusive of all mandatory upfront deductions.'
+            },
+            {
+              quote: 'Repayment Due Date: Full principal plus stated interest (52,500) is due within 14 calendar days (adjusted from 30 days).',
+              severity: 'Critical',
+              title: 'Unilateral Tenure Compression',
+              plainEnglish: 'The headline advertises a 30-day loan, while clause 4 cuts the repayment window in half to 14 days to trigger default penalties.',
+              negotiationTip: 'Reject any contract where the repayment schedule contradicts the advertised loan duration.'
+            },
+            {
+              quote: 'Borrower grants irrevocable access to device contacts, call logs, and photo gallery, and authorizes automated SMS/WhatsApp notices to third-party contacts.',
+              severity: 'Critical',
+              title: 'Unlawful Third-Party Contact Shaming',
+              plainEnglish: 'Authorizes the lender to harvest your phonebook and broadcast defamatory debt messages to your employer and family.',
+              negotiationTip: 'Third-party debt shaming violates data protection & digital lending regulations; never grant contacts permission.'
+            }
+          ],
+          safeReply: `Hello,\n\nAfter reviewing the loan disclosure, I decline to proceed under these terms. The 27% upfront fee deduction, reduction of the advertised 30-day tenure to 14 days, daily compounding default rate, and third-party contact access clauses violate fair lending and data protection standards.\n\nPlease delete my personal data from your system immediately.`,
+          questionsToAsk: [
+            'Verify whether the lender holds an active Central Bank or FCCPC digital lending license.',
+            'Confirm exact net bank payout vs. total repayment in a single written Key Facts Statement.',
+            'Ensure the app does not request access to phone contacts, call logs, or photo gallery.'
+          ]
+        };
+      }
+
+      if (presetKey === 'job' || (lower.includes('telegram') && lower.includes('activation stake'))) {
+        return {
+          reportId: 'FP-718',
+          categoryTag: 'Job Offer',
+          riskScore: 98,
+          riskLevel: 'Critical Risk',
+          verdictTitle: 'Advance-Fee Employment & Task Deposit Scam',
+          verdictHeadline: 'Requires transferring personal funds into an agent bank account to unlock wages—a classic task-scam structure.',
+          statedAmountNGN: 25000,
+          actualCostNGN: 175000,
+          moneySavedNGN: 150000,
+          effectiveAprLabel: '100% Loss Exposure',
+          feeItems: [
+            { label: 'Initial "Account Activation Stake"', category: 'Advance Fee', amountNGN: 25000, note: 'Transferred to third-party personal agent bank account' },
+            { label: 'Projected "Combo Order" Top-Up Trap', category: 'Escalation Loss', amountNGN: 150000, note: 'Triggered mid-cycle before task withdrawals unlock' }
+          ],
+          costExplanation: 'Legitimate employers never ask candidates to deposit personal funds to activate a work wallet or clear merchant tasks. Any money transferred cannot be recovered.',
+          clauses: [
+            {
+              quote: 'Candidate shall report directly to Senior Onboarding Coordinator (@Linda_HR_Official) via Telegram.',
+              severity: 'Critical',
+              title: 'Unverified Off-Platform Telegram Onboarding',
+              plainEnglish: 'Reputable e-commerce firms do not conduct hiring, compliance onboarding, or payroll via personal Telegram usernames.',
+              negotiationTip: 'Insist on verifiable corporate domain email correspondence and registered company details.'
+            },
+            {
+              quote: 'Contractor must transfer a refundable "Anti-Bot Security & Account Activation Stake" of 25,000 to the designated settlement agent bank account.',
+              severity: 'Critical',
+              title: 'Advance-Fee Deposit Requirement',
+              plainEnglish: 'You are asked to wire money to an individual bank account before receiving any pay. Once transferred, the scammers keep all funds.',
+              negotiationTip: 'Never pay an activation fee, security stake, or training deposit to start a job.'
+            },
+            {
+              quote: 'Initial stake and accrued commissions remain locked until all 30 tasks—including system-assigned "Combo Merchant Orders"—are settled.',
+              severity: 'Warning',
+              title: 'Conditional Withdrawal Lock Trap',
+              plainEnglish: 'Allows the platform to demand escalating top-up transfers mid-cycle while freezing withdrawals of your initial deposit.',
+              negotiationTip: 'Stop immediately—never send additional money trying to "unlock" trapped commissions.'
+            }
+          ],
+          safeReply: `Hello,\n\nThank you for reaching out. As a strict policy, I do not transfer upfront security deposits, activation stakes, or task top-up payments to personal or third-party bank accounts as a condition of employment.\n\nIf this role is genuine, please send an official offer from a verified corporate email domain with zero upfront financial requirements.`,
+          questionsToAsk: [
+            'Verify the company’s official website and contact their published HR department directly.',
+            'Confirm why a legitimate employer would request payment into a personal bank account.',
+            'Block and report the sender immediately if asked to pay to "unlock" earned wages.'
+          ]
+        };
+      }
+
+      if (presetKey === 'tenancy' || (lower.includes('tenancy') && lower.includes('forfeit'))) {
+        return {
+          reportId: 'FP-524',
+          categoryTag: 'Tenancy Lease',
+          riskScore: 84,
+          riskLevel: 'Critical Risk',
+          verdictTitle: 'One-Sided Lease Addendum & Unlawful Eviction Clause',
+          verdictHeadline: 'Shifts major structural repair liabilities onto the tenant and permits 48-hour self-help lockouts without court order.',
+          statedAmountNGN: 800000,
+          actualCostNGN: 1220000,
+          moneySavedNGN: 420000,
+          effectiveAprLabel: '+52.5% Hidden Cost',
+          feeItems: [
+            { label: 'Annual Base Rent', category: 'Headline Rent', amountNGN: 800000, note: 'Payable annually in advance' },
+            { label: 'Non-Refundable Caution & Agency Fees', category: 'Upfront Surcharge', amountNGN: 270000, note: '₦150k non-refundable deposit + ₦120k legal/agency' },
+            { label: 'Estimated Structural Repair Liability', category: 'Shifted Liability', amountNGN: 150000, note: 'Roof, main plumbing & rewiring shifted to tenant' }
+          ],
+          costExplanation: 'Reclassifying a refundable caution deposit as non-refundable plus shifting structural building repairs adds ₦420,000+ in unrecoverable expense.',
+          clauses: [
+            {
+              quote: 'Accompanied by a 150,000 Non-Refundable Caution & Wear-and-Tear Deposit.',
+              severity: 'Warning',
+              title: 'Non-Refundable Security Deposit Reclassification',
+              plainEnglish: 'A caution deposit is meant to be returned at move-out if there is no damage. Labeling it "non-refundable" turns it into a hidden rent surcharge.',
+              negotiationTip: 'Amend the clause so the caution deposit is refundable within 14 days of move-out inspection.'
+            },
+            {
+              quote: 'Tenant assumes 100% financial responsibility for all structural repairs, roof leaks, main plumbing failures, and internal electrical rewiring.',
+              severity: 'Critical',
+              title: 'Transfer of Landlord Structural Obligations',
+              plainEnglish: 'Forces you to pay out-of-pocket for major building defects (roofing, hidden pipes, wiring) that legally belong to the property owner.',
+              negotiationTip: 'Limit tenant maintenance strictly to minor interior consumables and tenant-caused damage.'
+            },
+            {
+              quote: 'Landlord may re-enter the premises, replace locks, and forfeit Tenant chattels following a 48-hour quit notice without judicial order.',
+              severity: 'Critical',
+              title: 'Unlawful Self-Help Eviction & Property Seizure',
+              plainEnglish: 'Permits locking you out and seizing your belongings in 48 hours without going to court.',
+              negotiationTip: 'Self-help lockouts and chattel forfeiture without a court order are void under Tenancy Laws.'
+            }
+          ],
+          safeReply: `Dear Landlord / Managing Agent,\n\nI would like to proceed with the tenancy, subject to three standard amendments to the addendum before signing:\n1. Clarify that the caution deposit is refundable upon satisfactory move-out inspection.\n2. Fix the annual rent for the full paid 12-month term without mid-term increases.\n3. Align structural repair duties and statutory quit notice periods with applicable Tenancy Law.\n\nPlease share the revised agreement so we can finalize payment.`,
+          questionsToAsk: [
+            'Complete and sign a dated photographic move-in inventory checklist before paying rent.',
+            'Verify ownership title or written landlord authorization if dealing with an agent.',
+            'Confirm zero unpaid electricity, water, or estate service arrears from previous tenants.'
+          ]
+        };
+      }
+
+      // Dynamic heuristic pattern analysis for any custom pasted contract/message
+      const numbers = (text.match(/\d[\d,]*(\.\d+)?/g) || [])
+        .map(n => parseFloat(n.replace(/,/g, '')))
+        .filter(n => !isNaN(n) && n >= 100);
+
+      const stated = numbers.length > 0 ? Math.max(...numbers.slice(0, 3)) : 50000;
+      let score = 18;
+      const detectedClauses = [];
+      const feeItems = [
+        { label: 'Stated Principal / Headline Figure', category: 'Headline Amount', amountNGN: stated, note: 'Extracted from submitted text' }
+      ];
+
+      const rules = [
+        {
+          regex: /(upfront|activation fee|security deposit|processing fee|registration fee|pay to unlock|top-up|stake|advance fee)/i,
+          severity: 'Critical',
+          weight: 34,
+          title: 'Upfront Fee / Advance-Fee Condition',
+          plainEnglish: 'Requires transferring money prior to receiving a promised loan, job payout, or service.',
+          negotiationTip: 'Never pay upfront fees to personal accounts to unlock disbursements or wages.'
+        },
+        {
+          regex: /(daily interest|compounding|default penalty|late fee|per day|24 hours overdue|apr)/i,
+          severity: 'Critical',
+          weight: 28,
+          title: 'Compounding Daily Default Escalation',
+          plainEnglish: 'Rapidly compounding penalties can multiply the principal balance within days of a missed deadline.',
+          negotiationTip: 'Request a capped flat late fee and a written grace period before signing.'
+        },
+        {
+          regex: /(contacts|call logs|gallery|shaming|broadcast|whatsapp|telegram|irrevocable access)/i,
+          severity: 'Critical',
+          weight: 25,
+          title: 'Data Privacy or Off-Platform Channel Risk',
+          plainEnglish: 'Involves invasive device permissions or informal messaging handles for financial transactions.',
+          negotiationTip: 'Restrict financial and employment agreements to verifiable corporate channels.'
+        },
+        {
+          regex: /(non-refundable|irrevocable|waive|sole discretion|without notice|forfeit|48-hour|no refund|unilateral)/i,
+          severity: 'Warning',
+          weight: 22,
+          title: 'Unilateral Waiver or Forfeiture Clause',
+          plainEnglish: 'Limits your right to a refund, advance notice, or dispute review if terms are altered.',
+          negotiationTip: 'Request mutual notice periods and clear refund conditions in writing.'
+        }
+      ];
+
+      const sentences = text.split(/(?<=[.!?])\s+/);
+      rules.forEach(rule => {
+        if (rule.regex.test(text)) {
+          score += rule.weight;
+          const match = sentences.find(s => rule.regex.test(s)) || text.slice(0, 140) + '...';
+          detectedClauses.push({
+            quote: match.trim(),
+            severity: rule.severity,
+            title: rule.title,
+            plainEnglish: rule.plainEnglish,
+            negotiationTip: rule.negotiationTip
+          });
+        }
+      });
+
+      score = Math.min(97, score);
+
+      if (detectedClauses.length === 0) {
+        detectedClauses.push({
+          quote: text.slice(0, 160) + (text.length > 160 ? '...' : ''),
+          severity: 'Safe',
+          title: 'No Predatory Signatures Detected',
+          plainEnglish: 'The submitted text does not exhibit advance-fee traps, contact-shaming clauses, or compounding daily penalties.',
+          negotiationTip: 'Retain a signed copy and verify counterparty registration before transferring funds.'
+        });
+      }
+
+      const riskLevel =
+        score >= 70 ? 'Critical Risk' :
+        score >= 38 ? 'Moderate Risk' : 'Low Risk';
+
+      const multiplier = score >= 70 ? 2.1 : score >= 38 ? 1.4 : 1.0;
+      const actual = Math.round(stated * multiplier);
+      const saved = Math.max(0, actual - stated);
+      const markupPercent = stated > 0 ? Math.round(((actual - stated) / stated) * 100) : 0;
+
+      if (saved > 0) {
+        feeItems.push({
+          label: 'Estimated Hidden Fee / Penalty Exposure',
+          category: 'Hidden Delta',
+          amountNGN: saved,
+          note: `Projected +${markupPercent}% cost inflation from flagged clauses`
+        });
+      }
+
+      return {
+        reportId: refNum,
+        categoryTag: 'Custom Document',
+        riskScore: score,
+        riskLevel,
+        verdictTitle: score >= 50
+          ? 'Material Financial & Legal Traps Identified'
+          : 'No Severe Predatory Clauses Detected',
+        verdictHeadline: score >= 50
+          ? 'Flagged clauses expose you to unrecoverable upfront deductions or unilateral penalties. Request written revisions before proceeding.'
+          : 'Terms appear broadly standard, though independent verification of counterparty credentials is recommended.',
+        statedAmountNGN: stated,
+        actualCostNGN: actual,
+        moneySavedNGN: saved,
+        effectiveAprLabel: saved > 0 ? `+${markupPercent}% Hidden Cost` : 'Standard Rate',
+        feeItems,
+        costExplanation: saved > 0
+          ? `Flagged deductions, penalties, or non-refundable stakes increase total financial exposure by ${markupPercent}% above the stated figure.`
+          : 'No hidden surcharges or compounding penalty multipliers were identified in the submitted figures.',
+        clauses: detectedClauses,
+        safeReply: score >= 50
+          ? `Hello,\n\nThank you for sharing these terms. Before I sign or make any payment, please provide an amended draft removing upfront non-refundable fees and unilateral penalty clauses, and confirming the all-inclusive obligation in writing.`
+          : `Thank you for sharing this document. Please confirm the all-inclusive total cost and provide an executed copy for my records prior to payment.`,
+        questionsToAsk: [
+          'Confirm the exact all-inclusive total cost with zero undisclosed administrative deductions.',
+          'Verify the counterparty’s corporate registration and official domain email.',
+          'Obtain a written cancellation and refund schedule signed by an authorized representative.'
+        ]
+      };
+    }
+
+    /**
+     * Render Audit Dashboard into Workspace
+     */
+    function renderAuditDashboard(report, animate = true) {
+      resultsDashboard.classList.remove('hidden');
+      exportAuditBtn.disabled = false;
+
+      const score = report.riskScore;
+      const badge = document.getElementById('risk-badge');
+      const meterBar = document.getElementById('risk-meter-bar');
+      const scoreNum = document.getElementById('risk-score-number');
+
+      let badgeStyle = 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/70';
+      let barColor = 'bg-emerald-500';
+
+      if (score >= 70) {
+        badgeStyle = 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/70';
+        barColor = 'bg-rose-600';
+      } else if (score >= 38) {
+        badgeStyle = 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/70';
+        barColor = 'bg-amber-500';
+      }
+
+      // KPI 1: Risk Score
+      badge.className = `px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeStyle}`;
+      badge.textContent = report.riskLevel;
+      meterBar.className = `h-full progress-fill rounded-full ${barColor}`;
+      requestAnimationFrame(() => {
+        meterBar.style.width = `${score}%`;
+      });
+      if (animate) {
+        animateNumber(scoreNum, score, 420);
+      } else {
+        scoreNum.textContent = score;
+      }
+
+      // KPI 2: Advertised vs True Exposure
+      const hiddenDelta = Math.max(0, report.actualCostNGN - report.statedAmountNGN);
+      document.getElementById('actual-cost-display').textContent = formatMoney(report.actualCostNGN);
+      document.getElementById('stated-amount-display').textContent = formatMoney(report.statedAmountNGN);
+      const deltaBadge = document.getElementById('hidden-delta-badge');
+      if (hiddenDelta > 0) {
+        deltaBadge.textContent = `+${formatMoney(hiddenDelta)} hidden`;
+        deltaBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-400';
+      } else {
+        deltaBadge.textContent = 'No hidden delta';
+        deltaBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400';
+      }
+
+      // KPI 3: Clauses Flagged
+      const criticalCount = report.clauses.filter(c => c.severity === 'Critical').length;
+      const warningCount = report.clauses.filter(c => c.severity === 'Warning').length;
+      document.getElementById('doc-category-tag').textContent = report.categoryTag || 'Contract';
+      document.getElementById('flagged-count-display').textContent = report.clauses.length;
+      document.getElementById('severity-breakdown-text').textContent =
+        criticalCount > 0 ? `${criticalCount} critical` :
+        warningCount > 0 ? `${warningCount} warning` : '0 issues';
+      document.getElementById('effective-apr-mini').textContent = report.effectiveAprLabel;
+
+      // Update Filter Counts
+      document.getElementById('filter-count-all').textContent = report.clauses.length;
+      document.getElementById('filter-count-critical').textContent = criticalCount;
+      document.getElementById('filter-count-warning').textContent = warningCount;
+
+      // Verdict Banner
+      document.getElementById('audit-ref-id').textContent = `#${report.reportId}`;
+      document.getElementById('risk-verdict-title').textContent = report.verdictTitle;
+      document.getElementById('risk-verdict-headline').textContent = report.verdictHeadline;
+
+      // Tab 1: Clause Breakdown
+      document.getElementById('tab-clauses-count').textContent = report.clauses.length;
+      renderClausesList(report.clauses);
+
+      // Tab 2: Cost Ledger
+      document.getElementById('effective-apr-badge').textContent = report.effectiveAprLabel;
+      document.getElementById('ledger-total-actual').textContent = formatMoney(report.actualCostNGN);
+      document.getElementById('ledger-net-saved').textContent = formatMoney(report.moneySavedNGN);
+      document.getElementById('cost-explanation').textContent = report.costExplanation;
+
+      const feeLedgerRows = document.getElementById('fee-ledger-rows');
+      feeLedgerRows.innerHTML = '';
+      report.feeItems.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-3.5">
+            <div class="font-medium text-slate-900 dark:text-slate-100">${escapeHtml(item.label)}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(item.note)}</div>
+          </td>
+          <td class="py-3 px-3.5 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px] text-slate-600 dark:text-slate-300">${escapeHtml(item.category || 'Charge')}</span>
+          </td>
+          <td class="py-3 px-3.5 text-right font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+            ${formatMoney(item.amountNGN)}
+          </td>
+        `;
+        feeLedgerRows.appendChild(tr);
+      });
+
+      // Tab 3: Counter-Response & Interactive Checklist
+      document.getElementById('safe-reply-text').textContent = report.safeReply;
+      renderInteractiveChecklist(report.questionsToAsk);
+
+      // Populate Export Modal
+      populateShareModal(report);
+    }
+
+    function renderClausesList(clauses) {
+      const clausesList = document.getElementById('clauses-list');
+      clausesList.innerHTML = '';
+
+      const filtered = activeClauseFilter === 'All'
+        ? clauses
+        : clauses.filter(c => c.severity === activeClauseFilter);
+
+      if (filtered.length === 0) {
+        clausesList.innerHTML = `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+            No ${escapeHtml(activeClauseFilter.toLowerCase())} clauses flagged in this document.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((item, index) => {
+        const isCritical = item.severity === 'Critical';
+        const isWarning = item.severity === 'Warning';
+
+        const pillClass = isCritical
+          ? 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/70'
+          : isWarning
+          ? 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/70'
+          : 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/70';
+
+        const quoteBgClass = isCritical
+          ? 'bg-rose-50/50 dark:bg-rose-950/25 border-rose-200/80 dark:border-rose-900/50 text-slate-800 dark:text-slate-200'
+          : isWarning
+          ? 'bg-amber-50/50 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-900/50 text-slate-800 dark:text-slate-200'
+          : 'bg-slate-50 dark:bg-[#090D16] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300';
+
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-3.5 sm:p-4 space-y-3 hover:border-slate-300 dark:hover:border-slate-700 transition';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300 shrink-0">0${index + 1}</span>
+              <h4 class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(item.title)}</h4>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${pillClass}">
+              ${escapeHtml(item.severity)}
+            </span>
+          </div>
+
+          <div class="rounded-lg border px-3 py-2.5 font-mono text-[11px] leading-relaxed break-words ${quoteBgClass}">
+            "${escapeHtml(item.quote)}"
+          </div>
+
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            ${escapeHtml(item.plainEnglish)}
+          </p>
+
+          <div class="rounded-lg bg-indigo-50/60 dark:bg-indigo-950/35 border border-indigo-100 dark:border-indigo-900/50 px-3 py-2 flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2 text-xs">
+            <span class="font-semibold text-indigo-700 dark:text-indigo-400 shrink-0">Protection Leverage:</span>
+            <span class="text-slate-700 dark:text-slate-300">${escapeHtml(item.negotiationTip || '')}</span>
+          </div>
+        `;
+        clausesList.appendChild(card);
+      });
+    }
+
+    function renderInteractiveChecklist(items) {
+      const container = document.getElementById('questions-checklist');
+      container.innerHTML = '';
+
+      const updateCounters = () => {
+        const total = items.length;
+        const checked = Object.values(checkedItemsState).filter(Boolean).length;
+        document.getElementById('checklist-badge').textContent = `${checked} / ${total}`;
+        document.getElementById('checklist-progress-pill').textContent = `${checked}/${total} verified`;
+      };
+
+      items.forEach((text, idx) => {
+        const isChecked = !!checkedItemsState[idx];
+        const label = document.createElement('label');
+        label.className = `flex items-start gap-3 p-3.5 sm:p-3 rounded-lg border transition cursor-pointer select-none min-h-[44px] ${
+          isChecked
+            ? 'bg-emerald-50/50 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-900/50 text-slate-500 dark:text-slate-500'
+            : 'bg-slate-50/70 dark:bg-[#090D16] border-slate-200 dark:border-slate-800 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 text-slate-800 dark:text-slate-200'
+        }`;
+
+        label.innerHTML = `
+          <input type="checkbox" ${isChecked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
+          <span class="text-xs leading-relaxed ${isChecked ? 'line-through' : ''}">${escapeHtml(text)}</span>
+        `;
+
+        const checkbox = label.querySelector('input');
+        checkbox.addEventListener('change', () => {
+          checkedItemsState[idx] = checkbox.checked;
+          renderInteractiveChecklist(items);
+        });
+
+        container.appendChild(label);
+      });
+
+      updateCounters();
+    }
+
+    function populateShareModal(report) {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('modal-meta').textContent = `REF #${report.reportId} • ${dateStr}`;
+      document.getElementById('modal-verdict-title').textContent = report.verdictTitle;
+      document.getElementById('modal-verdict-sub').textContent = report.verdictHeadline;
+
+      const modalPill = document.getElementById('modal-score-pill');
+      modalPill.textContent = `${report.riskScore} / 100`;
+      modalPill.className = report.riskScore >= 70
+        ? 'px-2.5 py-1 rounded-full font-mono text-xs font-semibold bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/70 shrink-0'
+        : report.riskScore >= 38
+        ? 'px-2.5 py-1 rounded-full font-mono text-xs font-semibold bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/70 shrink-0'
+        : 'px-2.5 py-1 rounded-full font-mono text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/70 shrink-0';
+
+      document.getElementById('modal-stated').textContent = formatMoney(report.statedAmountNGN);
+      document.getElementById('modal-actual').textContent = formatMoney(report.actualCostNGN);
+      document.getElementById('modal-apr').textContent = report.effectiveAprLabel;
+
+      const modalFlags = document.getElementById('modal-red-flags');
+      modalFlags.innerHTML = '';
+      report.clauses.forEach((c, idx) => {
+        const row = document.createElement('div');
+        row.className = 'rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-3 text-xs space-y-1';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-900 dark:text-slate-100">0${idx + 1}. ${escapeHtml(c.title)}</span>
+            <span class="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">${escapeHtml(c.severity)}</span>
+          </div>
+          <p class="text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(c.plainEnglish)}</p>
+        `;
+        modalFlags.appendChild(row);
+      });
+    }
+
+    function buildShareableText(report) {
+      const clausesSummary = report.clauses
+        .map((c, i) => `${i + 1}. [${c.severity.toUpperCase()}] ${c.title}\n   ${c.plainEnglish}`)
+        .join('\n');
+
+      return `FINEPRINT CONSUMER RISK AUDIT (#${report.reportId})
+Risk Score: ${report.riskScore}/100 (${report.riskLevel})
+Verdict: ${report.verdictTitle}
+
+FINANCIAL EXPOSURE (${selectedCurrency})
+• Advertised Cost: ${formatMoney(report.statedAmountNGN)}
+• True Exposure: ${formatMoney(report.actualCostNGN)} (${report.effectiveAprLabel})
+• Net Exposure Avoided: ${formatMoney(report.moneySavedNGN)}
+
+FLAGGED CLAUSES
+${clausesSummary}
+
+COUNTER-RESPONSE DRAFT
+${report.safeReply}`;
+    }
+
+    // Toast & Safe Clipboard Helper
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2400);
+    }
+
+    function copyTextSafely(text, successMsg = 'Copied to clipboard') {
+      const helper = document.getElementById('clipboard-helper');
+      helper.value = text;
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Select and copy text manually');
+      }
+    }
+
+    document.getElementById('copy-reply-btn').addEventListener('click', () => {
+      if (!currentAuditReport) return;
+      copyTextSafely(currentAuditReport.safeReply, 'Counter-response copied');
+    });
+
+    document.getElementById('modal-copy-btn').addEventListener('click', () => {
+      if (!currentAuditReport) return;
+      copyTextSafely(buildShareableText(currentAuditReport), 'Audit report summary copied');
+    });
+
+    document.getElementById('modal-print-btn').addEventListener('click', () => {
+      window.print();
+    });
+
+    exportAuditBtn.addEventListener('click', () => {
+      if (!currentAuditReport) return;
+      auditModal.classList.remove('hidden');
+      auditModal.classList.add('flex');
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+      auditModal.classList.add('hidden');
+      auditModal.classList.remove('flex');
+    });
+
+    auditModal.addEventListener('click', (e) => {
+      if (e.target === auditModal) {
+        auditModal.classList.add('hidden');
+        auditModal.classList.remove('flex');
+      }
+    });
+
+    function animateNumber(el, target, duration) {
+      const start = performance.now();
+      function step(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target);
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Initialize clean idle editor stats on load (NO auto-audit)
+    syncEditorStats();
+  </script>
+</body>
+</html>
